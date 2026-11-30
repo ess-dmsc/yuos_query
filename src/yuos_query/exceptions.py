@@ -22,10 +22,6 @@ class InvalidTokenException(ServerException):
     pass
 
 
-class InvalidQueryException(ServerException):
-    pass
-
-
 class ImportCacheException(BaseYuosException):
     pass
 

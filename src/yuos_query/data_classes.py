@@ -22,3 +22,6 @@ class ProposalInfo(NamedTuple):
     users: List[User]
     db_id: int
     samples: List[SampleInfo]
+    # SciCat experiment (child proposal) id, e.g. "123456-1"; `id` holds
+    # the parent proposal id, e.g. "123456".
+    experiment_id: str = ""

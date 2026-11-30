@@ -1,4 +1,5 @@
 from unittest import mock
+from urllib.parse import unquote
 
 import pytest
 from example_data import get_sample_example_data, get_ymir_example_data
@@ -264,3 +265,64 @@ def test_populates_proposer_organisation_from_metadata():
         organisation="European Spallation Source ERIC (ESS)",
         email="junjie.quan@ess.eu",
     )
+
+
+def _experiment(experiment_id, parent_id, title):
+    return {
+        "proposalId": experiment_id,
+        "parentProposalId": parent_id,
+        "title": title,
+        "samples": [],
+        "metadata": {},
+    }
+
+
+# Deliberately unsorted.
+SIBLING_EXPERIMENTS = [
+    _experiment("530878-3", "530878", "Third"),
+    _experiment("530878-1", "530878", "First"),
+    _experiment("530878-2", "530878", "Second"),
+]
+
+
+def test_experiment_id_is_populated():
+    with mock.patch("requests.get", side_effect=_url_based_get):
+        system = ProposalRequester("https://scicat.example.com", ":: token ::", {})
+        proposals = system.get_proposals_for_instrument("ymir")
+
+    assert proposals[KNOWN_PROPOSAL_ID].experiment_id == KNOWN_PROPOSAL_ID
+
+
+def test_lowest_experiment_wins_for_instrument_query():
+    def _get(url, **kwargs):
+        if "/api/v3/instruments" in url:
+            return _make_mock_response(INSTRUMENT_INFO_RESPONSE)
+        return _make_mock_response(SIBLING_EXPERIMENTS)
+
+    with mock.patch("requests.get", side_effect=_get):
+        system = ProposalRequester("https://scicat.example.com", ":: token ::", {})
+        proposals = system.get_proposals_for_instrument("ymir")
+
+    assert list(proposals) == ["530878"]
+    assert proposals["530878"].id == "530878"
+    assert proposals["530878"].experiment_id == "530878-1"
+    assert proposals["530878"].title == "First"
+
+
+def test_lowest_experiment_wins_for_lookup_by_id():
+    with mock.patch(
+        "requests.get", return_value=_make_mock_response(SIBLING_EXPERIMENTS)
+    ):
+        system = ProposalRequester("https://scicat.example.com", ":: token ::", {})
+        proposal = system.get_proposal_by_id("530878")
+
+    assert proposal.id == "530878"
+    assert proposal.experiment_id == "530878-1"
+
+
+def test_lookup_by_id_only_asks_for_active_experiments():
+    with mock.patch("requests.get", return_value=_make_mock_response([])) as mock_get:
+        system = ProposalRequester("https://scicat.example.com", ":: token ::", {})
+        system.get_proposal_by_id("530878")
+
+    assert "status_experiment.value" in unquote(mock_get.call_args.args[0])

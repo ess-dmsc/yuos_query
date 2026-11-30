@@ -157,8 +157,11 @@ class ProposalRequester:
         )
 
         result = {}
-        for prop in proposals_data:
+        # Only one experiment per proposal is returned for now
+        for prop in sorted(proposals_data, key=lambda p: p["proposalId"]):
             prop_id = prop.get("parentProposalId", "")
+            if prop_id in result:
+                continue
             metadata = prop.get("metadata") or {}
             result[prop_id] = ProposalInfo(
                 id=prop_id,
@@ -167,6 +170,9 @@ class ProposalRequester:
                 users=self._extract_users(metadata),
                 db_id=0,
                 samples=self._extract_samples(prop),
+                # In SciCat, experiments are called "child proposals".
+                # So the proposalId refers to the child proposal (experiment) ID.
+                experiment_id=prop["proposalId"],
             )
 
         return result
@@ -180,7 +186,11 @@ class ProposalRequester:
         """
         filter_query = json.dumps(
             {
-                "where": {"parentProposalId": proposal_id, "type": "Experiment"},
+                "where": {
+                    "parentProposalId": proposal_id,
+                    "type": "Experiment",
+                    "metadata.status_experiment.value": "ACTIVE",
+                },
                 "include": [{"relation": "samples"}],
             }
         )
@@ -191,8 +201,8 @@ class ProposalRequester:
         if not proposals_data:
             return None
 
-        # TODO - handle multiple proposals with the same parent proposal ID
-        prop = proposals_data[0]
+       # TODO - handle multiple proposals with the same parent proposal ID
+        prop = min(proposals_data, key=lambda p: p["proposalId"])
         prop_id = prop.get("parentProposalId", "")
         metadata = prop.get("metadata") or {}
 
@@ -204,4 +214,6 @@ class ProposalRequester:
             users=self._extract_users(metadata),
             db_id=0,
             samples=samples,
+            # Experiment (child proposal) id; see get_proposals_for_instrument.
+            experiment_id=prop["proposalId"],
         )
