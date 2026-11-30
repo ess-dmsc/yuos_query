@@ -201,7 +201,7 @@ class ProposalRequester:
         if not proposals_data:
             return None
 
-       # TODO - handle multiple proposals with the same parent proposal ID
+        # TODO - handle multiple proposals with the same parent proposal ID
         prop = min(proposals_data, key=lambda p: p["proposalId"])
         prop_id = prop.get("parentProposalId", "")
         metadata = prop.get("metadata") or {}
