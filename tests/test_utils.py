@@ -44,3 +44,34 @@ def test_reading_cache_without_email_gives_empty_email():
 
     assert proposals["123456"].proposer == User("John", "Doe", "johndoe", "ESS", "")
     assert proposals["123456"].users == [User("Jane", "Doe", "janedoe", "ESS", "")]
+
+
+def test_experiment_id_survives_cache_round_trip():
+    proposals = {
+        "530878": VALID_PROPOSAL_DATA["471120"]._replace(
+            id="530878", experiment_id="530878-1"
+        )
+    }
+
+    result = deserialise_proposals_from_json(serialise_proposals_to_json(proposals))
+
+    assert result["530878"].experiment_id == "530878-1"
+
+
+def test_reading_cache_without_experiment_id_gives_empty_experiment_id():
+    old_cache = json.dumps(
+        {
+            "123456": {
+                "id": "123456",
+                "title": "A test proposal",
+                "proposer": ["John", "Doe", "johndoe", "ESS", ""],
+                "users": [],
+                "db_id": 0,
+                "samples": [],
+            }
+        }
+    )
+
+    proposals = deserialise_proposals_from_json(old_cache)
+
+    assert proposals["123456"].experiment_id == ""

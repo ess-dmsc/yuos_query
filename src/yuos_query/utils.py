@@ -30,6 +30,7 @@ def deserialise_proposals_from_json(json_proposals):
                 )
                 for sample in value["samples"]
             ],
+            experiment_id=value.get("experiment_id", ""),
         )
         proposals[id] = proposal
 
