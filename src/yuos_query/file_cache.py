@@ -46,3 +46,6 @@ class FileCache:
     def clear_cache(self):
         self.proposals = {}
         self.proposals_by_fed_id = {}
+
+    def is_empty(self):
+        return len(self.proposals) == 0
