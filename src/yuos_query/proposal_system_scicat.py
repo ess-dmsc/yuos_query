@@ -131,6 +131,7 @@ class ProposalRequester:
                 characteristics=s.get("sampleCharacteristics") or {},
             )
             for s in prop.get("samples", [])
+            if s.get("type") == "Sample Instance"
         ]
 
     def get_proposals_for_instrument(self, name: str) -> Dict[str, ProposalInfo]:

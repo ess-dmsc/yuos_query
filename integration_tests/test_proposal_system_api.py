@@ -116,8 +116,8 @@ class TestProposalSystemAPI:
 
         assert result.id == KNOWN_PROPOSAL_ID
         assert [s.id for s in result.samples] == [
-            "262e2b02-be1a-4dd8-8152-8ba9f1a37188",
-            "beed135e-c839-4e04-a0c5-b944517f5490",
+            "dbf2d4cf-5f8f-4d3c-9856-2c706054f00b",
+            "55b278df-b1dc-4a4c-8f20-d1d6c7bc3333",
         ]
 
     def test_querying_by_id_matches_the_instrument_listing(self):

@@ -112,6 +112,7 @@ def test_extracts_sample_id_and_name():
                 "_id": "262e2b02-be1a-4dd8-8152-8ba9f1a37188",
                 "sampleId": "262e2b02-be1a-4dd8-8152-8ba9f1a37188",
                 "sampleName": "cathode coin cell (Charged)",
+                "type": "Sample Instance",
             }
         ],
     }
@@ -264,3 +265,36 @@ def test_populates_proposer_organisation_from_metadata():
         organisation="European Spallation Source ERIC (ESS)",
         email="junjie.quan@ess.eu",
     )
+
+
+def test_returns_only_sample_instances():
+    proposal_with_samples = {
+        "proposalId": KNOWN_PROPOSAL_ID,
+        "title": "Sample metadata",
+        "samples": [
+            {"sampleId": "class-1", "sampleName": "AIR", "type": "Sample Class"},
+            {
+                "sampleId": "instance-1",
+                "sampleName": "AIR",
+                "type": "Sample Instance",
+                "parentSampleId": "class-1",
+            },
+            {
+                "sampleId": "instance-without-parent",
+                "sampleName": "Added in NICOS",
+                "type": "Sample Instance",
+            },
+            {"sampleId": "untyped-1", "sampleName": "Old sample"},
+        ],
+    }
+
+    with mock.patch(
+        "requests.get", return_value=_make_mock_response([proposal_with_samples])
+    ):
+        system = ProposalRequester("https://scicat.example.com", ":: token ::", {})
+        proposal = system.get_proposal_by_id(KNOWN_PROPOSAL_ID)
+
+    assert [s.id for s in proposal.samples] == [
+        "instance-1",
+        "instance-without-parent",
+    ]
