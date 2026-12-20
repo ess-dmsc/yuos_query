@@ -11,6 +11,9 @@ from yuos_query.exceptions import (
     UnknownInstrumentException,
 )
 
+# valueSI and unitSI are copies that SciCat adds to fields with a value and a unit
+HIDDEN_CHARACTERISTIC_KEYS = {"is_scientific_metadata", "valueSI", "unitSI"}
+
 
 class ProposalRequester:
     """
@@ -124,19 +127,19 @@ class ProposalRequester:
         )
 
     @staticmethod
-    def _extract_scientific_characteristics(sample: dict) -> dict:
+    def _extract_characteristics(sample: dict) -> dict:
         """
-        Keep only the sample characteristics marked as scientific metadata.
+        Leave out characteristics marked as not scientific, such as internal ids.
 
-        The connector sets ``is_scientific_metadata`` on every characteristic;
-        anything not explicitly ``True`` (bookkeeping fields, irrelevant
-        questionary answers, or entries without the flag) is left out.
+        Characteristics without the mark are kept: they can be added by others
+        than the connector, which is the only one known to set it.
         """
         characteristics = sample.get("sampleCharacteristics") or {}
         return {
-            key: entry
+            key: {k: v for k, v in entry.items() if k not in HIDDEN_CHARACTERISTIC_KEYS}
             for key, entry in characteristics.items()
-            if isinstance(entry, dict) and entry.get("is_scientific_metadata") is True
+            if isinstance(entry, dict)
+            and entry.get("is_scientific_metadata") is not False
         }
 
     def _extract_samples(self, prop: dict) -> list:
@@ -144,7 +147,7 @@ class ProposalRequester:
             SampleInfo(
                 id=self._extract_sample_id(s),
                 name=s.get("sampleName", ""),
-                characteristics=self._extract_scientific_characteristics(s),
+                characteristics=self._extract_characteristics(s),
             )
             for s in prop.get("samples", [])
         ]

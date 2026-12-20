@@ -133,7 +133,7 @@ def test_extracts_sample_id_and_name():
     assert sample.name == "cathode coin cell (Charged)"
 
 
-def test_keeps_only_scientific_sample_characteristics():
+def test_leaves_out_clutter_from_sample_characteristics():
     proposal_with_sample = {
         "proposalId": KNOWN_PROPOSAL_ID,
         "title": "Sample metadata",
@@ -144,12 +144,12 @@ def test_keeps_only_scientific_sample_characteristics():
                 "sampleCharacteristics": {
                     "formula": {
                         "human_name": "Formula",
-                        "value": '"LiCoO2"',
+                        "value": "LiCoO2",
                         "is_scientific_metadata": True,
                     },
                     "waste": {
                         "human_name": "Waste disposal",
-                        "value": '"Return to user"',
+                        "value": "Return to user",
                         "is_scientific_metadata": False,
                     },
                     "uos_sample_id": {
@@ -157,7 +157,13 @@ def test_keeps_only_scientific_sample_characteristics():
                         "value": 42,
                         "is_scientific_metadata": False,
                     },
-                    "no_flag": {"human_name": "Legacy field", "value": "x"},
+                    "quantity": {
+                        "human_name": "Quantity",
+                        "value": 1,
+                        "unit": "g",
+                        "valueSI": 0.001,
+                        "unitSI": "kg",
+                    },
                 },
             }
         ],
@@ -170,11 +176,8 @@ def test_keeps_only_scientific_sample_characteristics():
         proposal = system.get_proposal_by_id(KNOWN_PROPOSAL_ID)
 
     assert proposal.samples[0].characteristics == {
-        "formula": {
-            "human_name": "Formula",
-            "value": '"LiCoO2"',
-            "is_scientific_metadata": True,
-        }
+        "formula": {"human_name": "Formula", "value": "LiCoO2"},
+        "quantity": {"human_name": "Quantity", "value": 1, "unit": "g"},
     }
 
 
