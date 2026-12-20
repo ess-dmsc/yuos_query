@@ -126,7 +126,7 @@ class ProposalRequester:
     def _extract_samples(self, prop: dict) -> list:
         return [
             SampleInfo(
-                id=self._extract_sample_id(s),
+                sample_id=self._extract_sample_id(s),
                 name=s.get("sampleName", ""),
                 characteristics=s.get("sampleCharacteristics") or {},
             )

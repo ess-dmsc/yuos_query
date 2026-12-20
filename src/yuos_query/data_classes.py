@@ -2,9 +2,14 @@ from typing import Dict, List, NamedTuple
 
 
 class SampleInfo(NamedTuple):
-    id: str
+    sample_id: str
     name: str
     characteristics: Dict
+
+    @property
+    def id(self) -> str:
+        """Deprecated: use sample_id instead."""
+        return self.sample_id
 
 
 class User(NamedTuple):

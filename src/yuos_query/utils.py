@@ -7,7 +7,12 @@ def serialise_proposals_to_json(proposals):
     json_proposals = {}
     for id, proposal in proposals.items():
         json_proposal = proposal._asdict()
-        json_proposal["samples"] = [sample._asdict() for sample in proposal.samples]
+        json_proposal["samples"] = [
+            # "id" is deprecated, but clients up to 0.5.0 cannot read the cache
+            # without it
+            {"id": sample.sample_id, **sample._asdict()}
+            for sample in proposal.samples
+        ]
         json_proposals[id] = json_proposal
 
     return json.dumps(json_proposals, indent=4)
@@ -24,7 +29,8 @@ def deserialise_proposals_from_json(json_proposals):
             db_id=value["db_id"],
             samples=[
                 SampleInfo(
-                    id=sample["id"],
+                    # Cache files written by 0.5.0 and earlier only have "id"
+                    sample_id=sample.get("sample_id") or sample["id"],
                     name=sample["name"],
                     characteristics=sample["characteristics"],
                 )

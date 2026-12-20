@@ -44,7 +44,7 @@ def extract_users(proposal):
 
 def _extract_sample_data(sample_data):
     return SampleInfo(
-        id=sample_data.get("sampleId") or sample_data.get("_id", ""),
+        sample_id=sample_data.get("sampleId") or sample_data.get("_id", ""),
         name=sample_data.get("sampleName", ""),
         characteristics=sample_data.get("sampleCharacteristics") or {},
     )

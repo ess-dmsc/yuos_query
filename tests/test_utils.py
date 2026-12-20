@@ -18,7 +18,8 @@ def test_converting_proposals_to_json_and_back():
     assert proposals["471120"].db_id == VALID_PROPOSAL_DATA["471120"].db_id
 
     assert (
-        proposals["471120"].samples[0].id == VALID_PROPOSAL_DATA["471120"].samples[0].id
+        proposals["471120"].samples[0].sample_id
+        == VALID_PROPOSAL_DATA["471120"].samples[0].sample_id
     )
     assert (
         proposals["471120"].samples[0].name
@@ -44,3 +45,31 @@ def test_reading_cache_without_email_gives_empty_email():
 
     assert proposals["123456"].proposer == User("John", "Doe", "johndoe", "ESS", "")
     assert proposals["123456"].users == [User("Jane", "Doe", "janedoe", "ESS", "")]
+
+
+def test_deprecated_sample_id_attribute_still_works():
+    sample = VALID_PROPOSAL_DATA["471120"].samples[0]
+
+    assert sample.id == sample.sample_id == "262e2b02-be1a-4dd8-8152-8ba9f1a37188"
+
+
+def test_cache_has_sample_id_under_both_old_and_new_key():
+    cache = json.loads(serialise_proposals_to_json(VALID_PROPOSAL_DATA))
+
+    sample = cache["471120"]["samples"][0]
+
+    assert sample["sample_id"] == "262e2b02-be1a-4dd8-8152-8ba9f1a37188"
+    assert sample["id"] == sample["sample_id"]
+
+
+def test_reading_cache_with_only_old_sample_id_key():
+    old_cache = json.loads(serialise_proposals_to_json(VALID_PROPOSAL_DATA))
+    for sample in old_cache["471120"]["samples"]:
+        del sample["sample_id"]
+
+    proposals = deserialise_proposals_from_json(json.dumps(old_cache))
+
+    assert (
+        proposals["471120"].samples[0].sample_id
+        == "262e2b02-be1a-4dd8-8152-8ba9f1a37188"
+    )

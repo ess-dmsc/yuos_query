@@ -129,7 +129,7 @@ def test_extracts_sample_id_and_name():
 
     assert len(proposal.samples) == 1
     sample = proposal.samples[0]
-    assert sample.id == "262e2b02-be1a-4dd8-8152-8ba9f1a37188"
+    assert sample.sample_id == "262e2b02-be1a-4dd8-8152-8ba9f1a37188"
     assert sample.name == "cathode coin cell (Charged)"
 
 
