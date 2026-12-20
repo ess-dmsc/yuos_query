@@ -133,6 +133,29 @@ def test_extracts_sample_id_and_name():
     assert sample.name == "cathode coin cell (Charged)"
 
 
+def test_extracts_parent_sample_id():
+    proposal_with_samples = {
+        "proposalId": KNOWN_PROPOSAL_ID,
+        "title": "Sample metadata",
+        "samples": [
+            {
+                "sampleId": "instance-1",
+                "sampleName": "AIR",
+                "parentSampleId": "class-1",
+            },
+            {"sampleId": "class-1", "sampleName": "AIR"},
+        ],
+    }
+
+    with mock.patch(
+        "requests.get", return_value=_make_mock_response([proposal_with_samples])
+    ):
+        system = ProposalRequester("https://scicat.example.com", ":: token ::", {})
+        proposal = system.get_proposal_by_id(KNOWN_PROPOSAL_ID)
+
+    assert [s.parent_sample_id for s in proposal.samples] == ["class-1", None]
+
+
 def test_get_proposal_by_id_returns_none_when_not_found():
     with mock.patch("requests.get", return_value=_make_mock_response([])):
         system = ProposalRequester("https://scicat.example.com", ":: token ::", {})

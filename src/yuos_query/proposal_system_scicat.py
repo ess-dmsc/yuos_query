@@ -129,6 +129,7 @@ class ProposalRequester:
                 sample_id=self._extract_sample_id(s),
                 name=s.get("sampleName", ""),
                 characteristics=s.get("sampleCharacteristics") or {},
+                parent_sample_id=s.get("parentSampleId") or None,
             )
             for s in prop.get("samples", [])
         ]

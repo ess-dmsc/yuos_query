@@ -1,10 +1,12 @@
-from typing import Dict, List, NamedTuple
+from typing import Dict, List, NamedTuple, Optional
 
 
 class SampleInfo(NamedTuple):
     sample_id: str
     name: str
     characteristics: Dict
+    # For a Sample Instance, the id of the Sample Class it was made from
+    parent_sample_id: Optional[str] = None
 
     @property
     def id(self) -> str:

@@ -1,7 +1,7 @@
 import json
 
 from tests.test_yuos_client import VALID_PROPOSAL_DATA
-from yuos_query.data_classes import User
+from yuos_query.data_classes import ProposalInfo, SampleInfo, User
 from yuos_query.utils import (
     deserialise_proposals_from_json,
     serialise_proposals_to_json,
@@ -73,3 +73,27 @@ def test_reading_cache_with_only_old_sample_id_key():
         proposals["471120"].samples[0].sample_id
         == "262e2b02-be1a-4dd8-8152-8ba9f1a37188"
     )
+
+
+def test_parent_sample_id_is_in_cache_only_when_set():
+    proposals = {
+        "123456": ProposalInfo(
+            id="123456",
+            title="A test proposal",
+            proposer=User("John", "Doe", "johndoe", "ESS"),
+            users=[],
+            db_id=0,
+            samples=[
+                SampleInfo("instance-1", "AIR", {}, parent_sample_id="class-1"),
+                SampleInfo("class-1", "AIR", {}),
+            ],
+        )
+    }
+
+    cache = serialise_proposals_to_json(proposals)
+    with_parent, without_parent = json.loads(cache)["123456"]["samples"]
+    samples = deserialise_proposals_from_json(cache)["123456"].samples
+
+    assert with_parent["parent_sample_id"] == "class-1"
+    assert "parent_sample_id" not in without_parent
+    assert [s.parent_sample_id for s in samples] == ["class-1", None]
