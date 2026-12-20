@@ -161,8 +161,6 @@ def test_leaves_out_clutter_from_sample_characteristics():
                         "human_name": "Quantity",
                         "value": 1,
                         "unit": "g",
-                        "valueSI": 0.001,
-                        "unitSI": "kg",
                     },
                 },
             }

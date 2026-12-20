@@ -11,9 +11,6 @@ from yuos_query.exceptions import (
     UnknownInstrumentException,
 )
 
-# valueSI and unitSI are copies that SciCat adds to fields with a value and a unit
-HIDDEN_CHARACTERISTIC_KEYS = {"is_scientific_metadata", "valueSI", "unitSI"}
-
 
 class ProposalRequester:
     """
@@ -136,7 +133,7 @@ class ProposalRequester:
         """
         characteristics = sample.get("sampleCharacteristics") or {}
         return {
-            key: {k: v for k, v in entry.items() if k not in HIDDEN_CHARACTERISTIC_KEYS}
+            key: {k: v for k, v in entry.items() if k != "is_scientific_metadata"}
             for key, entry in characteristics.items()
             if isinstance(entry, dict)
             and entry.get("is_scientific_metadata") is not False
